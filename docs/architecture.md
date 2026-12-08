@@ -282,6 +282,16 @@ Ray Train, TorchElastic membership, or Vidur's GPU/operator simulation model.
 
 ## Architecture maintenance log
 
+- **2026-12-08 — Git workflow and version policy:** added contribution guidance
+  for short-lived branches, reviewed squash merges, CI gates, and deliberate
+  Semantic Versioning releases with immutable annotated tags. Reviewed the
+  canonical diagram and ADR-0001/0002; runtime architecture, interfaces and
+  persistence remain unchanged, so no diagram change or new architectural ADR
+  is needed. Verification: local documentation file links and changed-document
+  whitespace checks passed. Repository-wide `git diff --check` reports existing
+  trailing whitespace in `training/group.py` and `training/model.py`.
+  Server-side branch protection and release automation were not configured.
+
 Review this diagram, the affected contracts and the [ADR index](adr/README.md)
 after every meaningful implementation step, as required by [AGENTS.md](../AGENTS.md).
 Update the diagram when structure or behavior changes; otherwise record that it

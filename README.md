@@ -272,6 +272,9 @@ analyzing observations. The simulator chooses the latest measurement for each st
 
 ## Design and verification
 
+Development follows GitHub Flow with short-lived branches and deliberate Semantic
+Versioning releases. See [contribution and release policy](CONTRIBUTING.md).
+
 - [Architecture diagram and contracts](docs/architecture.md)
 - [Architecture decision records](docs/adr/README.md)
 - [ADR-0001: Platform-aware training architecture](docs/adr/0001-platform-aware-training-architecture.md)
