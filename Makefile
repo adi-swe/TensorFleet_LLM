@@ -1,0 +1,26 @@
+PYTHON ?= python3
+
+.PHONY: help install lint test test-unit check
+
+help:
+	@printf '%s\n' \
+		'make install    Install TensorFleet and development dependencies' \
+		'make lint       Check Ruff lint and formatting' \
+		'make test       Run the full suite, including supported integration tests' \
+		'make test-unit  Run tests that do not start training workers' \
+		'make check      Run lint and unit tests'
+
+install:
+	$(PYTHON) -m pip install -e '.[dev]'
+
+lint:
+	$(PYTHON) -m ruff check src tests
+	$(PYTHON) -m ruff format --check src tests
+
+test:
+	$(PYTHON) -m pytest -q -ra
+
+test-unit:
+	$(PYTHON) -m pytest -q -m 'not integration'
+
+check: lint test-unit
