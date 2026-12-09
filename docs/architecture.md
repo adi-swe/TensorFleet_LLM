@@ -567,3 +567,8 @@ ADRs when a decision changes.
   fell from 17.9% to 5.6% on CPU and from 6.4% to 3.3% on MPS. Verification:
   50 tests passed and one two-GPU CUDA test skipped. Ruff, Mermaid parsing,
   documentation links and anchors, and `git diff --check` passed.
+
+- **2026-12-09 — Local environment target:** added `make env` to create
+  `.venv` and upgrade pip inside it. Reviewed the canonical diagram and ADRs.
+  Runtime architecture and persistence are unchanged. Verification: the Make
+  dry run and whitespace checks passed.

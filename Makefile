@@ -10,6 +10,10 @@ help:
 		'make test-unit  Run tests that do not start training workers' \
 		'make check      Run lint and unit tests'
 
+env:
+	$(PYTHON) -m venv .venv
+	. .venv/bin/activate && pip install --upgrade pip
+
 install:
 	$(PYTHON) -m pip install -e '.[dev]'
 
