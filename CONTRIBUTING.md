@@ -23,16 +23,6 @@ squash merging. This document states the policy; it does not configure server-si
 protection. A solo maintainer may self-review; do not require another reviewer
 until the project has additional maintainers.
 
-## Issue and dependency workflows
-
-The first-interaction workflow asks for reproduction details relevant to
-TensorFleet. GitHub Models summarizes newly opened issues in a labeled comment.
-Review the original issue for commands, logs, and measured results.
-
-Dependency review runs when a pull request changes `pyproject.toml` or GitHub
-Actions workflow files. It relies on the repository's GitHub Dependency Graph
-and checks the dependency information that GitHub has indexed.
-
 ## Versions and releases
 
 Use Semantic Versioning (`MAJOR.MINOR.PATCH`). The source of truth is
