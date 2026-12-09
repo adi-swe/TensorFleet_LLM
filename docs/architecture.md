@@ -488,3 +488,11 @@ ADRs when a decision changes.
   and checkpoint contracts are unchanged. Verification: workflow lint passed
   and the MPS recovery test passed locally on Apple hardware. The hosted VM
   job awaits its first GitHub Actions run.
+
+- **2026-12-09 — Vidur-inspired project files:** added a Makefile, pull request
+  template, Dependabot configuration, support guide, and separate profiling and
+  metrics guides. The guides describe TensorFleet's training and simulation
+  outputs. Reviewed both ADRs and the canonical diagram. Runtime architecture
+  and persistence are unchanged. Verification: `make check` passed Ruff and
+  40 unit tests. Documentation links, Dependabot YAML structure, and whitespace
+  checks passed.

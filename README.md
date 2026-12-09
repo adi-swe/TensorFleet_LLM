@@ -274,6 +274,9 @@ analyzing observations. The simulator chooses the latest measurement for each st
 Development follows GitHub Flow with short-lived branches and deliberate Semantic
 Versioning releases. See [contribution and release policy](CONTRIBUTING.md).
 
+- [Support and bug reports](SUPPORT.md)
+- [Profiling and simulation validation](docs/profiling.md)
+- [Metrics reference](docs/metrics.md)
 - [Architecture diagram and contracts](docs/architecture.md)
 - [Architecture decision records](docs/adr/README.md)
 - [ADR-0001: Platform-aware training architecture](docs/adr/0001-platform-aware-training-architecture.md)
@@ -293,6 +296,9 @@ python -m pytest -q -m 'not integration'  # fast units
 python -m pytest -q -m integration        # real workers
 python -m ruff check src tests
 ```
+
+With the development environment active, run `make check` for lint and unit
+tests, or `make test` for the full suite.
 
 [CI](.github/workflows/tests.yml) runs on PRs into `main`, pushes to `main`, and
 manual dispatch. The aggregate `CI` check requires the committed diff whitespace
