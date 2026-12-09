@@ -56,6 +56,21 @@ def main():
     campaign.add_argument("--repeats", type=int, default=3)
     campaign.add_argument("--delay-seconds", type=float, default=0.005)
     campaign.add_argument("--tolerance", type=float, default=0.25)
+    recovery = commands.add_parser(
+        "benchmark-recovery", help="calibrate restart costs and test unseen recovery settings"
+    )
+    recovery.add_argument("--output", required=True)
+    recovery.add_argument("--device", choices=("cpu", "mps"), default="cpu")
+    recovery.add_argument("--world-size", type=int)
+    recovery.add_argument("--steps", type=int, default=20)
+    recovery.add_argument("--repeats", type=int, default=3)
+    for name in (
+        "calibration-cadences",
+        "calibration-failure-steps",
+        "holdout-cadences",
+        "holdout-failure-steps",
+    ):
+        recovery.add_argument(f"--{name}", type=int, nargs="+", default=argparse.SUPPRESS)
     search = commands.add_parser("search-candidates")
     search.add_argument("--profile", required=True)
     search.add_argument("--checkpoint-intervals", type=int, nargs="+", required=True)
@@ -128,6 +143,10 @@ def main():
         from tensorfleet.experiments.evaluate import validate_profile
 
         result = validate_profile(args["calibration"], args["holdout"], args["tolerance"])
+    elif command == "benchmark-recovery":
+        from tensorfleet.experiments.recovery import run_recovery_campaign
+
+        result = run_recovery_campaign(**args)
     else:
         from tensorfleet.experiments.runner import run_validation_campaign
 

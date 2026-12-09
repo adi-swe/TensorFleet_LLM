@@ -6,6 +6,9 @@
   metrics overhead are recorded separately.
 - **Lifecycle and supervisor measurements** in `lifecycle-attempt-N.jsonl` and
   `events.jsonl` describe training-loop time and attempt wall time, respectively.
+  Supervisor events also separate monitoring, worker teardown, and decision
+  times. The worker's injected-failure marker and the next attempt's ready record
+  provide the points needed to estimate detection delay and replacement startup.
   Keep the attempt number when comparing records because a failed attempt can
   include progress that was later replayed.
 - **Memory samples** include summed worker RSS and, for accelerator runs,

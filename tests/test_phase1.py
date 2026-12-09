@@ -88,6 +88,18 @@ def test_real_ddp_failure_restart_matches_uninterrupted(tmp_path):
     clean = tmp_path / "clean"
     result = run_training(config, recovered)
     assert result["restarts"] == 1
+    failed, restarted = [
+        json.loads(line) for line in (recovered / "events.jsonl").read_text().splitlines()
+    ]
+    injection = json.loads((recovered / "failure-attempt-0.jsonl").read_text())
+    assert 0 < injection["seconds_since_start"] <= failed["monitor_seconds"]
+    assert failed["worker_teardown_seconds"] >= 0
+    assert failed["decision_seconds"] >= 0
+    assert failed["elapsed_seconds"] >= sum(
+        failed[field]
+        for field in ("monitor_seconds", "worker_teardown_seconds", "decision_seconds")
+    )
+    assert restarted["decision_seconds"] is None
     run_training(replace(config, fail_step=None), clean)
     recovered_state = load_checkpoint(recovered / "checkpoint.pt", config)
     clean_state = load_checkpoint(clean / "checkpoint.pt", config)

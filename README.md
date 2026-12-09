@@ -169,6 +169,10 @@ service duration. The shared-capacity model is explicitly **uncalibrated**;
 injected delays model controlled stragglers rather than measured physical CPU
 contention. Longer projections cycle the profile and need separate validation.
 
+Use `tensorfleet benchmark-recovery --output runs/recovery` to fit restart costs
+from injected failures and evaluate on separate failure settings. See the
+[recovery campaign guide](docs/profiling.md#expanded-recovery-campaign).
+
 ## Offline candidate search and cost models
 
 Rank explicit checkpoint intervals using a completed calibration run:
@@ -255,7 +259,10 @@ on a MacBook Air. Numerical recovery across GPUs uses tolerances.
   global tokens/second, and sum of sampled worker RSS in bytes.
 - `lifecycle-attempt-N.jsonl`: measured startup and training-loop duration.
 - `run.json`: resolved device/backend/worker count, configuration and environment metadata.
-- `events.jsonl`: attempt wall time, exit codes, timeout and audited controller decision.
+- `events.jsonl`: attempt wall time, monitoring, teardown and controller decision
+  timings, plus exit codes, timeout and the audited decision.
+- `failure-attempt-N.jsonl`: injected failure rank, step and time from attempt
+  start, recorded immediately before the injected exit.
 - Simulation JSON: **simulated** elapsed seconds, replay count, and event trace.
 
 Step latency includes batch creation, forward/backward, DDP synchronization, and
@@ -277,10 +284,12 @@ Versioning releases. See [contribution and release policy](CONTRIBUTING.md).
 - [Support and bug reports](SUPPORT.md)
 - [Profiling and simulation validation](docs/profiling.md)
 - [Metrics reference](docs/metrics.md)
+- [Project phases and checklist](docs/phase.md)
 - [Architecture diagram and contracts](docs/architecture.md)
 - [Architecture decision records](docs/adr/README.md)
 - [ADR-0001: Platform-aware training architecture](docs/adr/0001-platform-aware-training-architecture.md)
 - [ADR-0002: Modular package boundaries](docs/adr/0002-modular-package-boundaries.md)
+- [ADR-0003: Recovery calibration and holdouts](docs/adr/0003-recovery-campaign-calibration-split.md)
 
 Architecture documentation is reviewed after every implementation step under
 [repository guidance](AGENTS.md); reviews are recorded in the architecture maintenance log.
