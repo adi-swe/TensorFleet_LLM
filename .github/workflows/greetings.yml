@@ -1,0 +1,22 @@
+# Adapted from actions/starter-workflows/automation/greetings.yml.
+name: Greetings
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+    branches: [main]
+
+jobs:
+  greeting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/first-interaction@v3.1.0
+        with:
+          issue_message: "Thanks for opening your first TensorFleet issue."
+          pr_message: "Thanks for opening your first TensorFleet pull request."

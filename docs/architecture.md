@@ -458,3 +458,10 @@ ADRs when a decision changes.
   manual dispatch. Reviewed both ADRs and the canonical diagram. Runtime
   architecture and execution platforms are unchanged. Verification: actionlint,
   the local whitespace and CI status scripts, and documentation checks passed.
+
+- **2026-12-09 — GitHub starter workflows:** added dependency review for pull
+  requests into `main`, greetings for first-time contributors, and GitHub Models
+  summaries for new issues. Reviewed the canonical diagram and both ADRs.
+  Training, simulation and checkpoint architecture are unchanged. Verification:
+  actionlint and staged whitespace checks passed. The comment workflows use
+  default-branch events and can run once the files reach `main`.
