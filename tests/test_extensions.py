@@ -109,7 +109,7 @@ def test_guard_budget_and_fail_closed():
 
 def test_command_agent_contract_timeout_and_size():
     observation = Observation(0, True, 1)
-    adapter = Path(__file__).resolve().parents[1] / "examples" / "agent_adapter.py"
+    adapter = Path(__file__).resolve().parent / "fixtures" / "agent_adapter.py"
     controller = GuardedAgentController(CommandAgentRuntime([sys.executable, str(adapter)]))
     assert controller.decide(observation).action == "restart"
     timeout = CommandAgentRuntime(
@@ -215,7 +215,7 @@ def test_stochastic_ddp_recovery_and_nonzero_resume(tmp_path, fail_rank):
 
 @pytest.mark.integration
 def test_measured_costs_heldout_validation_and_agent_restart(tmp_path):
-    adapter = Path(__file__).resolve().parents[1] / "examples" / "agent_adapter.py"
+    adapter = Path(__file__).resolve().parent / "fixtures" / "agent_adapter.py"
     controller = GuardedAgentController(CommandAgentRuntime([sys.executable, str(adapter)]))
     config = TrainingConfig(steps=6)
     calibration = tmp_path / "calibration"

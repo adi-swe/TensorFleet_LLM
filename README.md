@@ -220,12 +220,11 @@ tolerances for model and optimizer values and exact RNG restoration. This stream
 
 ```bash
 tensorfleet train --output runs/agent-recovery --steps 10 --fail-step 5 \
-  --agent-command '.venv/bin/python examples/agent_adapter.py' --agent-timeout 5
+  --agent-command '.venv/bin/python /path/to/your_adapter.py' --agent-timeout 5
 ```
 
-The provided adapter is a deterministic executable example, not an LLM. Replace
-its proposal-generation body with a provider request to connect an LLM. The
-supervisor sends JSON observations on stdin, accepts only `restart`/`stop` with a
+Supply a trusted local adapter that reads the observation and prints a proposal.
+The supervisor sends JSON observations on stdin, accepts only `restart`/`stop` with a
 short reason, and enforces the hard restart budget independently. Malformed,
 late, oversized or forbidden proposals stop safely and are audited. Executable
 adapters run with your permissions and must be trusted; proposal guards do not
@@ -292,7 +291,7 @@ optimizer recovery, and checkpoint restoration in a new run.
 ```bash
 python -m pytest -q -m 'not integration'  # fast units
 python -m pytest -q -m integration        # real workers
-python -m ruff check src tests examples
+python -m ruff check src tests
 ```
 
 [CI](.github/workflows/tests.yml) runs the full suite on Linux with Python

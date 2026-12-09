@@ -65,6 +65,9 @@ without pretending that the existing distributed backends support MPS collective
    security sandbox. The included example is deterministic; a live LLM provider
    has not been integrated.
 
+   2026-12-09 clarification: the deterministic example now lives in the test
+   suite as a fixture. The command adapter interface is unchanged.
+
 6. **Keep measurements and simulation provenance explicit.**
    Persist measured step, checkpoint, overhead and lifecycle costs with run/device
    metadata. Device timings synchronize accelerator work. Simulation results are

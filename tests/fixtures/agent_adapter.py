@@ -1,8 +1,4 @@
-"""Runnable deterministic adapter example, not an LLM agent.
-
-Replace the proposal-generation body with a provider call to use an LLM.
-The supervisor validates the returned JSON and alone performs process restarts.
-"""
+"""Deterministic command adapter for controller integration tests."""
 
 import json
 import sys
