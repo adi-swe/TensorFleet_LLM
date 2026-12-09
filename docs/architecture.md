@@ -458,3 +458,25 @@ ADRs when a decision changes.
   manual dispatch. Reviewed both ADRs and the canonical diagram. Runtime
   architecture and execution platforms are unchanged. Verification: actionlint,
   the local whitespace and CI status scripts, and documentation checks passed.
+
+- **2026-12-09 — GitHub starter workflows:** added dependency review for pull
+  requests into `main`, greetings for first-time contributors, and GitHub Models
+  summaries for new issues. Reviewed the canonical diagram and both ADRs.
+  Training, simulation and checkpoint architecture are unchanged. Verification:
+  actionlint and staged whitespace checks passed. The comment workflows use
+  default-branch events and can run once the files reach `main`.
+
+- **2026-12-09 — TensorFleet workflow settings:** tailored contributor greetings
+  and issue summaries to training, recovery, and simulation reports. Scoped
+  dependency review to the package manifest and GitHub Actions workflow changes.
+  The first hosted dependency review returned HTTP 403. The workflow relies on
+  GitHub's repository dependency graph. Reviewed the canonical diagram and both
+  ADRs. Runtime architecture is unchanged. Verification: actionlint and staged
+  whitespace checks passed, and the referenced repository files exist.
+
+- **2026-12-09 — Dependency review access:** enabled GitHub's Dependency Graph
+  and Dependabot alerts for the repository. The dependency comparison API
+  succeeded after previously returning HTTP 403, and the
+  [hosted dependency review rerun](https://github.com/adi-swe/TensorFleet_LLM/actions/runs/48205303849/attempts/2)
+  passed. Reviewed both ADRs and the canonical diagram. Runtime architecture
+  remains unchanged.
