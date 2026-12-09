@@ -4,6 +4,9 @@ name: Dependency review
 on:
   pull_request:
     branches: [main]
+    paths:
+      - pyproject.toml
+      - '.github/workflows/**'
 
 permissions:
   contents: read
