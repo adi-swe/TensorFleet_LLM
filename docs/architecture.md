@@ -480,3 +480,11 @@ ADRs when a decision changes.
   [hosted dependency review rerun](https://github.com/adi-swe/TensorFleet_LLM/actions/runs/48205303849/attempts/2)
   passed. Reviewed both ADRs and the canonical diagram. Runtime architecture
   remains unchanged.
+
+- **2026-12-09 — Virtual MPS CI:** added a dedicated ARM64 `macos-15` job with
+  PyTorch 2.14.1. The job checks an MPS kernel, requires the existing stochastic
+  checkpoint recovery test to run, and contributes to the aggregate `CI` result.
+  Reviewed both ADRs and the canonical diagram. The single-worker MPS execution
+  and checkpoint contracts are unchanged. Verification: workflow lint passed
+  and the MPS recovery test passed locally on Apple hardware. The hosted VM
+  job awaits its first GitHub Actions run.
