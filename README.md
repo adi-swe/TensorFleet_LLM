@@ -302,14 +302,21 @@ tests, or `make test` for the full suite.
 
 [CI](.github/workflows/tests.yml) runs on PRs into `main`, pushes to `main`, and
 manual dispatch. The aggregate `CI` check requires the committed diff whitespace
-check and every test matrix job to pass. The matrix runs the full suite on Linux with Python
-3.10/3.11/3.12 and macOS with Python 3.13. It also checks formatting and installs
+check, every test matrix job, and the virtual MPS job to pass. The matrix runs
+the full suite on Linux with Python 3.10/3.11/3.12 and macOS with Python 3.13.
+It also checks formatting and installs
 the built wheel to smoke-test both CLI entry points outside the source tree.
 Linux runners use CPU PyTorch wheels; GPU tests skip when their hardware is
 unavailable. NumPy is a runtime dependency for PyTorch's checkpoint-state object
 collectives. JUnit test reports are retained as workflow artifacts.
 CI explicitly selects loopback networking for single-host Gloo tests to avoid
 hosted-runner interface auto-selection. Use Python 3.13 for the tested macOS setup.
+
+The virtual MPS job uses an ARM64 `macos-15` runner and pins PyTorch 2.14.1
+in that job because of a [PyTorch regression on virtual GPUs](https://github.com/pytorch/pytorch/issues/202529).
+It checks an MPS matrix multiplication and runs the existing stochastic
+checkpoint recovery test. The job fails if MPS is unavailable or the test skips.
+Use a physical Apple Silicon Mac for GPU performance measurements.
 
 ## Literature evidence registry
 

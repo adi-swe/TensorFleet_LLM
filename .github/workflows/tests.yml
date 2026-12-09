@@ -97,10 +97,55 @@ jobs:
           name: tests-${{ matrix.os }}-python-${{ matrix.python-version }}
           path: test-results.xml
           if-no-files-found: ignore
+  virtual-mps:
+    name: Virtual MPS recovery
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up ARM64 Python
+        uses: actions/setup-python@v7.0.0
+        with:
+          python-version: '3.13'
+          architecture: arm64
+      - name: Install project and VM-compatible PyTorch
+        # PyTorch 2.15 rejects the paravirtual GPU on this image.
+        # https://github.com/pytorch/pytorch/issues/202529
+        run: python -m pip install -e '.[dev]' 'torch==2.14.1'
+      - name: Verify the virtual GPU runs an MPS kernel
+        run: |
+          python - <<'PY'
+          import torch
+
+          print("PyTorch", torch.__version__)
+          if not torch.backends.mps.is_available():
+              raise SystemExit("MPS unavailable on this runner")
+          x = torch.ones((2, 2), device="mps")
+          torch.testing.assert_close((x @ x).cpu(), torch.full((2, 2), 2.0))
+          PY
+      - name: Run MPS checkpoint recovery tests
+        timeout-minutes: 5
+        run: |
+          python -m pytest -q -rs -m mps --junitxml=mps-results.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          cases = ET.parse("mps-results.xml").findall(".//testcase")
+          if not cases or any(case.find("skipped") is not None for case in cases):
+              raise SystemExit("The MPS lane must execute all selected recovery tests")
+          PY
+      - name: Upload MPS test results
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: tests-virtual-mps
+          path: mps-results.xml
+          if-no-files-found: ignore
   ci:
     name: CI
     if: ${{ always() }}
-    needs: [whitespace, phase1]
+    needs: [whitespace, phase1, virtual-mps]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -108,7 +153,9 @@ jobs:
         env:
           WHITESPACE_RESULT: ${{ needs.whitespace.result }}
           TEST_RESULT: ${{ needs.phase1.result }}
+          MPS_RESULT: ${{ needs.virtual-mps.result }}
         run: |
           echo "Diff whitespace: $WHITESPACE_RESULT"
           echo "Test matrix: $TEST_RESULT"
-          [[ "$WHITESPACE_RESULT" == success && "$TEST_RESULT" == success ]]
+          echo "Virtual MPS recovery: $MPS_RESULT"
+          [[ "$WHITESPACE_RESULT" == success && "$TEST_RESULT" == success && "$MPS_RESULT" == success ]]
