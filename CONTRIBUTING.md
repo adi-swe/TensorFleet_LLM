@@ -8,7 +8,7 @@ latest `main` for each focused change. Use `feat/<topic>`, `fix/<topic>`,
 
 Open a pull request targeting `main`. Keep the scope reviewable, describe behavior
 and verification, and complete the architecture review required by
-[AGENTS.md](AGENTS.md). Squash merge after all four CI matrix jobs pass and review
+[AGENTS.md](AGENTS.md). Squash merge after the `CI` check passes and review
 feedback is resolved. Delete the feature branch after merge. Avoid force-pushing
 `main`; coordinate before rewriting a shared feature branch.
 
@@ -18,7 +18,7 @@ Use `feat!:` or `fix!:` and explain the breaking change when compatibility chang
 Other useful types are `docs`, `refactor`, `test`, `ci`, and `chore`.
 
 Repository administrators should configure GitHub to require pull requests and
-the four tests matrix checks on `main`, block force pushes and deletion, and enable
+the aggregate `CI` check on `main`, block force pushes and deletion, and enable
 squash merging. This document states the policy; it does not configure server-side
 protection. A solo maintainer may self-review; do not require another reviewer
 until the project has additional maintainers.

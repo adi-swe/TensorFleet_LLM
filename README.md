@@ -294,7 +294,9 @@ python -m pytest -q -m integration        # real workers
 python -m ruff check src tests
 ```
 
-[CI](.github/workflows/tests.yml) runs the full suite on Linux with Python
+[CI](.github/workflows/tests.yml) runs on PRs into `main`, pushes to `main`, and
+manual dispatch. The aggregate `CI` check requires the committed diff whitespace
+check and every test matrix job to pass. The matrix runs the full suite on Linux with Python
 3.10/3.11/3.12 and macOS with Python 3.13. It also checks formatting and installs
 the built wheel to smoke-test both CLI entry points outside the source tree.
 Linux runners use CPU PyTorch wheels; GPU tests skip when their hardware is

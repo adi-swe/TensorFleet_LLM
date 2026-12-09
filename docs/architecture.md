@@ -451,3 +451,10 @@ ADRs when a decision changes.
   unchanged. Verification: 48 tests passed and one hardware-dependent test
   skipped. Ruff lint and formatting, local documentation links and anchors,
   and `git diff --check` passed.
+
+- **2026-12-09 — CI status check:** retained the four test matrix jobs and added
+  a committed-diff whitespace check and a single `CI` result that requires all
+  checks to pass. Run CI for pull requests into `main`, pushes to `main`, and
+  manual dispatch. Reviewed both ADRs and the canonical diagram. Runtime
+  architecture and execution platforms are unchanged. Verification: actionlint,
+  the local whitespace and CI status scripts, and documentation checks passed.
