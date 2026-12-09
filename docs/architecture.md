@@ -41,7 +41,7 @@ flowchart TB
 
     subgraph FILES["Local persisted artifacts"]
         CKPT[("Atomic checkpoint<br/>model, optimizer, rank RNG/data, next step")]
-        OBS[("Measured observations<br/>metrics, lifecycle, events, resolved configuration")]
+        OBS[("Measured observations<br/>step and lifecycle records, failure marker,<br/>supervisor timings, resolved configuration")]
     end
 
     subgraph SIM["Simulation and validation: separate from executor"]
@@ -53,6 +53,8 @@ flowchart TB
         PRED[("Simulated results and event traces")]
         VALIDATE["experiments/evaluate.py<br/>held-out loop and total-runtime errors"]
         CAMPAIGN["experiments/runner.py<br/>real calibration and held-out scenarios"]
+        RECOVERY["experiments/recovery.py<br/>calibrate and test disjoint failure settings"]
+        REPORT[("Recovery profile and validation report")]
         PROFILE --> ENGINE
         ENGINE --> QUEUE
         ENGINE --> COSTS
@@ -61,6 +63,10 @@ flowchart TB
         CAPACITY --> PRED
         ENGINE -->|"cost-model prediction"| VALIDATE
         CAMPAIGN -->|"distinct run paths"| VALIDATE
+        PROFILE -->|"clean timing references"| RECOVERY
+        RECOVERY -->|"baseline and fitted restart cost"| ENGINE
+        ENGINE -->|"recovery predictions"| RECOVERY
+        RECOVERY --> REPORT
     end
 
     CLI -->|"train"| RESOLVE
@@ -69,8 +75,8 @@ flowchart TB
     WORKER -->|"exit or timeout observed"| SUP
     WORKER -->|"rank-zero commit"| CKPT
     CKPT -->|"restore each rank before continuation"| WORKER
-    WORKER -->|"step and lifecycle measurements"| OBS
-    SUP -->|"attempt events and configuration"| OBS
+    WORKER -->|"step, lifecycle and injected failure measurements"| OBS
+    SUP -->|"attempt, teardown and decision timings, configuration"| OBS
     OBS --> PROFILE
     OBS -->|"held-out measurements"| VALIDATE
     CLI -->|"simulate / simulate-contention"| PROFILE
@@ -79,6 +85,9 @@ flowchart TB
     CLI -->|"validate-simulation"| VALIDATE
     CLI -->|"benchmark-simulation"| CAMPAIGN
     CAMPAIGN -->|"launch real CPU calibration and held-out runs"| SUP
+    CLI -->|"benchmark-recovery"| RECOVERY
+    RECOVERY -->|"launch clean, calibration, and holdout runs"| SUP
+    OBS -->|"measured attempt, failure, and replay records"| RECOVERY
 ```
 
 Solid arrows show implemented control or data flow; dashed arrows show the optional
@@ -202,8 +211,16 @@ memory. Model and optimizer state size remains fixed during these experiments.
 
 Lifecycle records measure time from supervisor spawn to ready (including initial
 checkpoint) and the training loop. Supervisor events measure each attempt's
-wall time through worker teardown and decision. These are separate from individual
-step metrics. Attempts containing rolled-back work retain their own files.
+wall time through worker teardown and decision. The additive `monitor_seconds`
+field measures time from attempt start until monitoring ends.
+`worker_teardown_seconds` measures the time to terminate and reap any remaining
+workers. `decision_seconds` measures the controller and proposal guard on failed
+attempts and is null on successful attempts. Logs from before this instrumentation
+may omit these fields. On injected failures, subtract the worker's
+`failure-attempt-N.jsonl` marker time from `monitor_seconds` to estimate
+detection delay. The interval includes marker writing and supervisor polling.
+Use the next attempt's ready record for replacement startup. Attempts containing
+rolled-back work retain their own files.
 
 ## Discrete events and contention
 
@@ -255,11 +272,22 @@ worker-count and model-size changes require new calibration. Campaign errors are
 sample results, not confidence bounds or guaranteed prediction accuracy. Output
 labels always distinguish `measured`, `simulated` and validation comparisons.
 
+`benchmark-recovery` runs separate calibration and holdout failure settings.
+It fits a median recovery interval from the calibration failures and compares
+the clean-profile baseline with the fitted estimate on holdouts. Its output
+directory contains the raw training artifacts, `recovery-profile.json`, and
+`recovery-report.json`. See [ADR-0003](adr/0003-recovery-campaign-calibration-split.md)
+and the [campaign guide](profiling.md#expanded-recovery-campaign).
+
 ## Remaining milestones
+
+See the [project phase checklist](phase.md) for status and completion criteria.
 
 - Calibrate actual overlapping jobs, pure CPU service demand, network and filesystem
   contention; separate cold start and steady state, and publish confidence intervals.
-- Calibrate failure detection, teardown and restart warm-up using failed-run profiles.
+- [Phase 2 begins with recovery calibration](profiling.md#phase-2-recovery-calibration):
+  measure failure detection, teardown and restart costs in failed runs, then
+  validate the timing estimates on independent runs.
 - Validate CUDA/NCCL on a two-GPU Linux host and add a GPU CI lane.
 - Add an actual provider adapter and offline agent evaluations before expanding actions.
 - Add real datasets, prefetch-aware cursor recovery and eventually multi-node execution.
@@ -496,3 +524,46 @@ ADRs when a decision changes.
   and persistence are unchanged. Verification: `make check` passed Ruff and
   40 unit tests. Documentation links, Dependabot YAML structure, and whitespace
   checks passed.
+
+- **2026-12-09 — Phase 2 kickoff:** ran one clean and one injected-failure
+  CPU/Gloo trial with two workers. Verified identical final model tensors,
+  three replayed steps, and the same replay count in the simulation. Recorded
+  measured and simulated timings separately in the profiling guide. Reviewed
+  both ADRs and the canonical diagram. Runtime architecture and persistence
+  are unchanged. Documentation links and whitespace checks passed.
+
+- **2026-12-09 — Phase checklist:** added a project tracker for the completed
+  foundation, active recovery calibration, and proposed later phases. Reviewed
+  both ADRs and the canonical diagram. Runtime architecture and persistence
+  are unchanged. Documentation links and whitespace checks passed.
+
+- **2026-12-09 — Phase 2 recovery pilot:** added supervisor monitoring,
+  worker teardown, and decision durations to attempt events. Updated the
+  observation contract and canonical diagram, and reviewed both ADRs.
+  A two-worker CPU/Gloo pilot ran two clean references and eight failure
+  trials. Final model tensors and simulated replay counts matched in every
+  failure trial. On four holdout executions, mean absolute relative
+  elapsed-time error fell from 29.8% with the clean-profile assumption to
+  8.9% with the measured restart override. This pilot covered one host and
+  four settings. Verification: 48 tests passed, with one two-GPU CUDA test
+  skipped. Ruff, Mermaid parsing, documentation links and anchors, and
+  `git diff --check` passed.
+
+- **2026-12-09 — Phase 2 MPS pilot:** passed the stochastic MPS integration test
+  and repeated the eight failure trials on one physical Apple GPU. Replay counts
+  and RNG matched. Optimizer state stayed within tolerance, while attention key
+  projection bias exceeded the parameter tolerance in five recovery comparisons
+  and one clean repeat. Sampled logits stayed within tolerance. Recorded the
+  holdout timing results in the profiling guide. Reviewed both ADRs and the
+  canonical diagram. Runtime architecture is unchanged. Documentation links and
+  whitespace checks passed.
+
+- **2026-12-09 — Packaged Phase 2 recovery campaign:** added
+  `benchmark-recovery`, two report artifacts, and the calibration and
+  holdout contract in ADR-0003. Updated the canonical diagram and reviewed
+  the ADR index and accepted decisions. On one Mac, CPU/Gloo and MPS each
+  completed four clean references, 12 calibration failures, and 12 holdout
+  failures. All holdout replay counts matched. Mean held-out timing error
+  fell from 17.9% to 5.6% on CPU and from 6.4% to 3.3% on MPS. Verification:
+  50 tests passed and one two-GPU CUDA test skipped. Ruff, Mermaid parsing,
+  documentation links and anchors, and `git diff --check` passed.

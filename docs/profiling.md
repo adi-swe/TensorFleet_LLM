@@ -28,3 +28,99 @@ restart warm-up still need separate calibration.
 
 See the [metrics reference](metrics.md) and
 [accuracy validation contract](architecture.md#accuracy-validation).
+
+## Phase 2 recovery calibration
+
+The first experiment compares a clean training run with the same workload
+under one injected worker failure. Use fresh output directories:
+
+```sh
+tensorfleet train --device cpu --world-size 2 --steps 20 --checkpoint-every 4 \
+  --output runs/phase2-clean
+tensorfleet train --device cpu --world-size 2 --steps 20 --checkpoint-every 4 \
+  --fail-step 7 --fail-rank 1 --output runs/phase2-recovery
+tensorfleet simulate --profile runs/phase2-clean --cost-profile --steps 20 \
+  --checkpoint-every 4 --fail-step 7
+```
+
+In the kickoff trial, recovery resumed at step 4, replayed steps 4–6, and
+produced the same final model tensors as the clean run. The simulator also
+predicted three replayed steps. The two measured recovery attempts took
+3.50 seconds in total, while the simulator projected 8.02 seconds using
+lifecycle costs from the clean run. These figures come from one pair of runs.
+
+### CPU recovery pilot
+
+The pilot used two CPU/Gloo workers and 20 steps per run. It paired failure
+steps 7 and 10 with checkpoint cadences of 2 and 4 steps. Each pairing ran twice,
+with one clean reference run per cadence. All eight failed runs recovered the
+same final model tensors as their corresponding clean run, and the simulator
+matched the replay count in all eight.
+
+The median replacement startup was 887 ms across the eight failure runs.
+Median detection delay was 37 ms, worker teardown was 5.8 ms, and the restart
+decision took 0.094 ms. Detection includes writing the injection marker and
+supervisor polling. Replay work is accounted for separately from these costs.
+
+For each pairing, use the first failure run for calibration and the second for
+evaluation. Sum detection, teardown, decision and replacement startup for each
+calibration run, then use the median of those four sums as the simulator's
+`restart_seconds` override. The pilot estimate was 0.953 seconds.
+
+Mean absolute relative elapsed-time error on the four holdout runs fell from
+**29.8%** with the clean-profile restart assumption to **8.9%** with the measured
+override. The measured comparison sums the two attempt durations. The holdouts
+were separate executions of the same four settings on one host. The next
+campaign should include failure settings excluded from calibration.
+
+### Single-worker Apple MPS pilot
+
+The local Apple GPU ran the same eight 20-step failure trials with one MPS
+worker and failure injection on rank 0. The simulator matched all eight replay
+counts. The stochastic MPS recovery integration test passed. Across the pilot,
+optimizer state stayed within the existing tolerance and MPS RNG state matched
+exactly.
+
+Five of eight recovered models exceeded the existing parameter tolerance in
+the attention key projection bias, with a maximum absolute parameter
+difference of `6.15e-5`. One of two clean-to-clean comparisons also exceeded the
+tolerance in that bias. Evaluating the checkpoints on four fixed CPU batches per
+trial gave a maximum logit difference of `4.77e-7`, within tolerance in all eight
+trials. This shows the drift can occur without a restart, while the parameter
+comparison still fails in some runs.
+
+The four MPS holdouts had mean elapsed-time error of **9.3%** with the
+clean-profile restart assumption and **10.3%** with the measured MPS restart
+override of 1.312 seconds. Keep both baselines in future evaluations.
+
+### Expanded recovery campaign
+
+Run the packaged experiment once per device in a fresh output directory:
+
+```sh
+tensorfleet benchmark-recovery --device cpu --output runs/recovery-cpu
+tensorfleet benchmark-recovery --device mps --output runs/recovery-mps
+```
+
+By default, each campaign runs 20 steps with three repeats for every
+checkpoint cadence and failure-step pair. Calibration uses cadences 2 and 4
+and failure steps 7 and 10. Holdouts use cadences 3 and 5 and failure steps 0
+and 13. The first-step failure exercises recovery before any optimizer update.
+The CLI accepts custom splits and rejects a cadence and failure-step pair that
+appears in both.
+
+Each tested cadence has its own clean timing reference. Only failed calibration
+runs contribute to the median restart estimate in `recovery-profile.json`.
+`recovery-report.json` includes the measured recovery breakdown, observed replay,
+baseline and calibrated predictions, and per-run absolute relative error.
+Elapsed time is the sum of the two measured attempt durations. Raw training
+artifacts are kept in the same output directory.
+
+On the local Mac, each backend completed 12 calibration failures and 12 holdout
+failures, plus four clean references. The simulator matched all 24 holdout
+replay counts. On two-worker CPU/Gloo, the fitted restart estimate was
+0.934 seconds and mean holdout timing error fell from **17.9% to 5.6%**.
+On single-worker MPS, the estimate was 0.886 seconds and mean error fell from
+**6.4% to 3.3%**. These results cover unseen combinations, cadences, and
+failure steps on the same host. The earlier MPS pilot worsened with calibration,
+so both predictions remain useful in the reports.

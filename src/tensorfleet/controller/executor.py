@@ -81,6 +81,7 @@ def run_training(config, output, controller=None):
                             break
                         time.sleep(0.05)
                 finally:
+                    monitor_finished = time.monotonic()
                     for worker in workers:
                         if worker.is_alive():
                             worker.terminate()
@@ -90,12 +91,15 @@ def run_training(config, output, controller=None):
                             if worker.is_alive():
                                 worker.kill()
                                 worker.join()
+                workers_reaped = time.monotonic()
                 codes = [worker.exitcode for worker in workers]
                 failed = timed_out or any(code != 0 for code in codes)
                 observation = Observation(attempt, failed, config.max_restarts)
                 error = None
                 decision = None
+                decision_seconds = None
                 if failed:
+                    decision_started = time.monotonic()
                     try:
                         decision = guard_decision(controller.decide(observation), observation)
                         error = getattr(controller, "last_error", None)
@@ -104,6 +108,7 @@ def run_training(config, output, controller=None):
 
                         decision = Decision("stop", "controller decision rejected")
                         error = f"{type(rejected).__name__}: {rejected}"[:512]
+                    decision_seconds = time.monotonic() - decision_started
                 with (output / "events.jsonl").open("a") as stream:
                     stream.write(
                         json.dumps(
@@ -114,6 +119,9 @@ def run_training(config, output, controller=None):
                                 "failed": failed,
                                 "timed_out": timed_out,
                                 "elapsed_seconds": time.monotonic() - began,
+                                "monitor_seconds": monitor_finished - began,
+                                "worker_teardown_seconds": workers_reaped - monitor_finished,
+                                "decision_seconds": decision_seconds,
                                 "decision": asdict(decision) if decision else None,
                                 "controller_error": error,
                             }

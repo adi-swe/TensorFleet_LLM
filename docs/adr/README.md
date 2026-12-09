@@ -9,6 +9,8 @@ and operational contracts live in [the architecture document](../architecture.md
 
 - [ADR-0002: Separate training, simulator, controller and experiment modules](0002-modular-package-boundaries.md) — Accepted, 2026-10-12.
 
+- [ADR-0003: Separate recovery calibration from failure holdouts](0003-recovery-campaign-calibration-split.md) — Accepted, 2026-12-09.
+
 ## Record and maintenance convention
 
 Use `NNNN-short-decision-title.md` with the next available number. Each record
