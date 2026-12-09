@@ -473,3 +473,10 @@ ADRs when a decision changes.
   GitHub's repository dependency graph. Reviewed the canonical diagram and both
   ADRs. Runtime architecture is unchanged. Verification: actionlint and staged
   whitespace checks passed, and the referenced repository files exist.
+
+- **2026-12-09 — Dependency review access:** enabled GitHub's Dependency Graph
+  and Dependabot alerts for the repository. The dependency comparison API
+  succeeded after previously returning HTTP 403, and the
+  [hosted dependency review rerun](https://github.com/adi-swe/TensorFleet_LLM/actions/runs/48205303849/attempts/2)
+  passed. Reviewed both ADRs and the canonical diagram. Runtime architecture
+  remains unchanged.
