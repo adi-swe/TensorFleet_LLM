@@ -83,7 +83,7 @@ flowchart TB
 
 Solid arrows show implemented control or data flow; dashed arrows show the optional
 agent adapter exchange. Candidate search ranks simulated checkpoint cadences offline. Simulated results
-are not currently fed into live control decisions. The agent adapter is implemented; the example does not call an LLM.
+are not currently fed into live control decisions. The command adapter interface is implemented.
 
 Training, simulation, orchestration and agent adapters remain separate. PyTorch
 DDP performs gradient synchronization. The simulator never launches training;
@@ -180,9 +180,9 @@ without a shell, has a finite timeout and response-size check, and its process
 group is reaped on completion/timeout. Response files avoid unbounded in-memory
 capture, but the command is **not sandboxed**, has the user's permissions, and
 output limits are checked after completion. A Python runtime implementation used
-programmatically must provide its own finite deadline. The included deterministic
-adapter is a runnable contract demonstration, not an LLM. A provider-specific
-adapter may make an LLM request and return the same limited proposal schema.
+programmatically must provide its own finite deadline. The integration tests use
+a deterministic command fixture. A provider-specific adapter may make an LLM
+request and return the same limited proposal schema.
 
 ## Measurement scope
 
@@ -407,3 +407,54 @@ ADRs when a decision changes.
   and both CLI smoke tests. Source and workflow are unchanged since this successful
   run; final edits only correct the hosted-runner evidence and record verification.
   Reviewed the Mermaid diagram and both ADRs; architecture remains unchanged.
+
+- **2026-10-12 — Configuration learning comments:** documented every configuration
+  field and validation block in `config.py`, including checkpoint compatibility.
+  Executable behavior and architecture are unchanged. Verification confirms an
+  identical Python syntax tree before and after the comment-only edit; lint,
+  formatting and whitespace checks pass.
+
+- **2026-10-22 — L-GreCo compatibility review:** reviewed arXiv:2210.17357 against
+  the current DDP wrapping, checkpoint payload/validation, workload configuration
+  and communication cost model, plus ADR-0001 and ADR-0002. Compression is a
+  potential multi-worker training extension, not an implemented feature. No
+  runtime contracts, persistence schemas or diagram flows changed; no new
+  architectural decision was adopted. The single-worker MPS path has no gradient
+  communication to compress. Verification was static source inspection and
+  comparison with the paper and PyTorch 2.8 communication-hook documentation;
+  no compression benchmark or recovery experiment was run. Existing working-tree
+  changes were preserved.
+
+- **2026-10-23 — LLMQ paper review:** reviewed the supplied Schultheis/Alistarh
+  paper alongside the executor, worker group, checkpoint and communication-model
+  boundaries, and ADR-0001/0002. No implementation or architectural decision was
+  adopted; the canonical diagram and runtime contracts remain unchanged.
+  Any future external training executor requires explicit lifecycle, metrics and
+  recovery contracts. Verification was static paper/source inspection, including
+  benchmark ablations and long-run evaluation limitations; no upstream build,
+  training run or performance validation was performed. Existing edits preserved.
+
+- **2026-10-23 — Energy-aware chunking paper review:** reviewed arXiv:2609.11936
+  against the current model/configuration and architecture, including ADR-0001/0002.
+  Recorded benchmark and numerical-validation requirements as recommendations;
+  no implementation or architectural decision was adopted. The canonical diagram
+  and runtime contracts remain unchanged. Verification consisted of static
+  paper/source review and arithmetic checks of reported time/energy changes;
+  no hardware measurements or reproduction were performed. Existing edits preserved.
+
+- **2026-12-09 — Training cleanup and adapter fixture:** clarified training
+  configuration comments and named the Transformer layer arguments. Kept the
+  existing checkpoint version field and restore checks so newly written
+  checkpoints remain readable. Moved the deterministic command adapter into the
+  test suite and updated its callers, README and CI lint paths. Reviewed both ADRs
+  and the canonical diagram. Runtime interfaces, data flow and persistence are
+  unchanged. Verification: 48 tests passed and one hardware-dependent test
+  skipped. Ruff lint and formatting, local documentation links and anchors,
+  and `git diff --check` passed.
+
+- **2026-12-09 — CI status check:** retained the four test matrix jobs and added
+  a committed-diff whitespace check and a single `CI` result that requires all
+  checks to pass. Run CI for pull requests into `main`, pushes to `main`, and
+  manual dispatch. Reviewed both ADRs and the canonical diagram. Runtime
+  architecture and execution platforms are unchanged. Verification: actionlint,
+  the local whitespace and CI status scripts, and documentation checks passed.

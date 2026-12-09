@@ -12,9 +12,9 @@ class TinyTransformer(nn.Module):
         self.embedding = nn.Embedding(config.vocab_size, config.d_model)
         self.position = nn.Embedding(config.sequence_length, config.d_model)
         layer = nn.TransformerEncoderLayer(
-            config.d_model,
-            config.nhead,
-            2 * config.d_model,
+            d_model=config.d_model,
+            nhead=config.nhead,
+            dim_feedforward=2 * config.d_model,
             dropout=config.dropout,
             batch_first=True,
         )
