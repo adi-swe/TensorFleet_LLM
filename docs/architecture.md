@@ -9,6 +9,9 @@ simulation remains uncalibrated. Decision rationale lives in
 
 ```mermaid
 flowchart TB
+    MAKE["Opt-in Make targets"] --> SMOKE["experiments/model_smoke.py"]
+    SMOKE -->|"synthetic observations"| PROVIDER["OpenAI / Anthropic / local Ollama"]
+    PROVIDER -->|"JSON decision"| SMOKE
     CLI["CLI: train / simulate / validate / benchmark"]
     RESOLVE["Device resolution and configuration validation<br/>auto: CUDA → MPS → CPU"]
 
@@ -25,6 +28,7 @@ flowchart TB
         ADAPTER -.->|"response"| CTRL
     end
 
+    SMOKE -->|"validate only"| GUARD
     subgraph EXEC["training: executor, checkpoints and profiling"]
         WORKER["ddp_executor.py: supervised worker"]
         MODEL["TinyTransformer + AdamW<br/>synthetic or shuffled stateful data"]
@@ -53,6 +57,8 @@ flowchart TB
         PRED[("Simulated results and event traces")]
         VALIDATE["experiments/evaluate.py<br/>held-out loop and total-runtime errors"]
         CAMPAIGN["experiments/runner.py<br/>real calibration and held-out scenarios"]
+        LOCAL["experiments/contention.py<br/>concurrent CPU/Gloo trials"]
+        LOCAL --> MEASURED[("Measured contention.json")]
         RECOVERY["experiments/recovery.py<br/>calibrate and test disjoint failure settings"]
         REPORT[("Recovery profile and validation report")]
         PROFILE --> ENGINE
@@ -85,6 +91,11 @@ flowchart TB
     CLI -->|"validate-simulation"| VALIDATE
     CLI -->|"benchmark-simulation"| CAMPAIGN
     CAMPAIGN -->|"launch real CPU calibration and held-out runs"| SUP
+    CLI -->|"benchmark-contention"| LOCAL
+    LOCAL -->|"independent concurrent jobs"| SUP
+    LOCAL --> SYNC["Timed local start barrier"]
+    SYNC -->|"release all campaign ranks after initial save"| WORKER
+    OBS -->|"loop timestamps and checkpoint timings"| LOCAL
     CLI -->|"benchmark-recovery"| RECOVERY
     RECOVERY -->|"launch clean, calibration, and holdout runs"| SUP
     OBS -->|"measured attempt, failure, and replay records"| RECOVERY
@@ -278,6 +289,30 @@ the clean-profile baseline with the fitted estimate on holdouts. Its output
 directory contains the raw training artifacts, `recovery-profile.json`, and
 `recovery-report.json`. See [ADR-0003](adr/0003-recovery-campaign-calibration-split.md)
 and the [campaign guide](profiling.md#expanded-recovery-campaign).
+
+### Local contention measurements
+
+`benchmark-contention` runs one supervisor per thread with independent worker
+processes, output directories and rendezvous files. Each job uses two CPU/Gloo
+workers with restarts disabled. After the initial save all ranks wait at a
+[shared barrier](adr/0004-local-contention.md) bounded by the collective timeout.
+Startup includes this wait. Rank zero records monotonic nanoseconds in
+the completion record of each lifecycle log. These timestamps are comparable
+within one host and boot. The common interval runs from the latest loop start
+to the earliest loop end, including checkpoint work. Single-job trials report
+their own loop duration. A positive interval establishes overlap only.
+
+Trial makespan spans the earliest supervisor start through the last return,
+including startup and teardown. Throughput divides total job steps by that
+span. Checkpoint seconds include the initial save, state gathering, writes
+and synchronization. Host CPU utilization covers the trial and peak host
+memory utilization samples system-wide usage roughly every 100 ms. Both
+include unrelated processes and may reflect a wider host than a container.
+
+The runner atomically replaces `contention.json` after each finished trial.
+Only a complete campaign with valid overlap throughout passes. Worker errors
+propagate and leave prior trials on disk. These measurements do not calibrate
+the FIFO simulator automatically.
 
 ## Remaining milestones
 
@@ -572,3 +607,25 @@ ADRs when a decision changes.
   `.venv` and upgrade pip inside it. Reviewed the canonical diagram and ADRs.
   Runtime architecture and persistence are unchanged. Verification: the Make
   dry run and whitespace checks passed.
+
+- **2026-12-17 — Phase 3 evaluation plan.** Reviewed the [proposed experiments](phase.md)
+  against the diagram and ADRs 0001–0003. The plan preserves offline cadence
+  search, guarded restart and stop decisions, and separate holdouts. Runtime
+  architecture is unchanged. Checked relative links and diff whitespace.
+
+- **2026-12-17 — Synchronized contention campaign.** Updated the diagram and
+  measurement contract, reviewed ADRs 0001–0003 and added [ADR-0004](adr/0004-local-contention.md).
+  The [CPU pilot](profiling.md#phase-3-local-contention-pilot) completed 15 trials
+  with verified training overlap in every multi-job trial. Mermaid parsing,
+  documentation links and whitespace checks passed.
+
+- **2026-12-17 — Live model smoke tests.** Reviewed ADRs 0001–0004 and
+  updated the diagram for the [opt-in checks](../README.md#live-model-smoke-tests).
+  They reuse the existing proposal guard and rule-based controller without
+  invoking the supervisor. Only synthetic observations leave the process.
+  Provider contracts were tested with mocks. Live inference remains unverified.
+
+- **2026-12-17 — Dashboard planning.** Reviewed the [UI proposal](ui.md)
+  against the diagram, ADRs 0001–0004 and recorded contention artifacts.
+  Verified relative links and anchors. Runtime interfaces and the diagram
+  remain unchanged.

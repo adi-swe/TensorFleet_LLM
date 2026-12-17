@@ -2,7 +2,7 @@
 
 **Phase 2 complete. Phase 3 is next.**
 
-**Last updated: 2026-12-09**
+**Last updated: 2026-12-17**
 
 Check off a task when it has been verified. Link the relevant test, run, or
 documentation when recording a result. Phases 3 and 4 are proposed.
@@ -40,11 +40,53 @@ report for each backend. The results describe injected failures on one Mac.
 
 ## Phase 3 — Contention and controller evaluation · Proposed
 
-- [ ] Measure overlapping local jobs and validate the contention model against them.
-- [ ] Compare checkpoint cadences and guarded controller policies offline using
-  calibrated recovery and contention costs.
-- [ ] Add a provider-backed LLM adapter and evaluate it against the rule-based
-  controller within the existing restart and stop limits.
+Does simulator access help an LLM controller complete more training runs or
+reduce elapsed time enough to justify inference latency and cost? Compare it
+with deterministic policies and the same LLM without simulator access.
+The tools and thresholds below are proposed. Record results even when a
+baseline wins or a target is missed.
+
+- [ ] **3.1 Measure contention.** Run 1, 2 and 4 concurrent local CPU/Gloo
+  jobs at least five times per configuration. Verify overlap from timestamps.
+  Record per-job duration, overall makespan, throughput, CPU utilization,
+  memory pressure and checkpoint I/O. The [CPU pilot](profiling.md#phase-3-local-contention-pilot)
+  recorded host memory usage and total checkpoint time. Direct memory pressure
+  and checkpoint write volume remain to be measured.
+- [ ] **3.2 Validate predictions.** Before fitting, reserve unseen concurrency
+  levels, workloads and failure steps following the [holdout protocol](adr/0003-recovery-campaign-calibration-split.md).
+  Compare the calibrated model with the current FIFO model and an uncontended
+  baseline. Target ≤15% median absolute percentage error in held-out makespan.
+- [ ] **3.3 Integrate costs.** Feed calibrated contention and Phase 2 recovery
+  costs into offline checkpoint search. Test that checkpoint writes, restart
+  time and replay are each charged once. Require exact replay counts on all
+  completed injected-failure runs.
+- [ ] **3.4 Establish baselines.** Compare fixed and simulator-selected checkpoint
+  intervals offline. At each fixed interval, compare the rule-based controller
+  and a simulation-guided policy on identical seeds, observations and restart
+  budgets. Use a future-aware oracle only for offline scoring. Hide future
+  failures from every evaluated policy and its tools.
+- [ ] **3.5 Evaluate agents.** Use Inspect AI to run paired scenarios and score
+  outcomes deterministically. Connect LiteLLM through the existing JSON command
+  adapter and validate proposals with Pydantic. Compare the same model with and
+  without bounded, read-only TensorFleet simulator calls. Keep the supervisor
+  responsible for validating every `restart` or `stop` proposal. Use pytest
+  fixtures to verify zero unsafe approvals, zero budget violations and safe
+  stops on every malformed response, provider error or timeout.
+- [ ] **3.6 Verify on real workers.** Preselect held-out cases and rerun the
+  competing policies on CPU/Gloo. Compare final model tensors with clean
+  references and measured times with predictions. Rank by correct completion
+  rate first, then compare makespan including decision latency on paired
+  successes. Count early stops and failures explicitly.
+- [ ] **3.7 Publish reproducible results.** Version scenarios, seeds, profile
+  splits, prompts, model settings and rerun commands. Track trials in MLflow
+  and export separate measured and simulated reports with paired 95% confidence
+  intervals. Include oracle agreement and time regret on comparable successes,
+  recovery time, replay, wasted compute, decision consistency, invalid proposals,
+  timeouts, safe stops, tool calls, latency, tokens and inference cost.
+
+- [ ] **Dashboard.** Follow the [UI plan](ui.md) alongside Phase 3. Start with
+  measured contention and run inspection. Add prediction and agent comparisons
+  as their reports become available.
 
 ## Phase 4 — Workloads and distributed scale · Proposed
 

@@ -56,6 +56,14 @@ def main():
     campaign.add_argument("--repeats", type=int, default=3)
     campaign.add_argument("--delay-seconds", type=float, default=0.005)
     campaign.add_argument("--tolerance", type=float, default=0.25)
+    contention = commands.add_parser(
+        "benchmark-contention", help="measure concurrent CPU/Gloo jobs"
+    )
+    contention.add_argument("--output", required=True)
+    contention.add_argument("--jobs", nargs="+", type=int, default=[1, 2, 4])
+    contention.add_argument("--steps", type=int, default=200)
+    contention.add_argument("--repeats", type=int, default=5)
+    contention.add_argument("--checkpoint-every", type=int, default=20)
     recovery = commands.add_parser(
         "benchmark-recovery", help="calibrate restart costs and test unseen recovery settings"
     )
@@ -143,6 +151,10 @@ def main():
         from tensorfleet.experiments.evaluate import validate_profile
 
         result = validate_profile(args["calibration"], args["holdout"], args["tolerance"])
+    elif command == "benchmark-contention":
+        from tensorfleet.experiments.contention import run_contention_campaign
+
+        result = run_contention_campaign(**args)
     elif command == "benchmark-recovery":
         from tensorfleet.experiments.recovery import run_recovery_campaign
 
@@ -152,7 +164,10 @@ def main():
 
         result = run_validation_campaign(**args)
     print(json.dumps(result, indent=2))
-    if command in ("validate-simulation", "benchmark-simulation") and not result["passed"]:
+    if (
+        command in ("validate-simulation", "benchmark-simulation", "benchmark-contention")
+        and not result["passed"]
+    ):
         raise SystemExit(2)
 
 

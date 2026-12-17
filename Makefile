@@ -8,6 +8,8 @@ help:
 		'make lint       Check Ruff lint and formatting' \
 		'make test       Run the full suite, including supported integration tests' \
 		'make test-unit  Run tests that do not start training workers' \
+		'make test-models  Live recovery checks for all three models (may incur charges)' \
+		'make test-gpt test-claude test-qwen  Select individual live checks' \
 		'make check      Run lint and unit tests'
 
 env:
@@ -28,3 +30,8 @@ test-unit:
 	$(PYTHON) -m pytest -q -m 'not integration'
 
 check: lint test-unit
+
+.PHONY: test-models test-gpt test-claude test-qwen
+
+test-models test-gpt test-claude test-qwen:
+	$(PYTHON) -m tensorfleet.experiments.model_smoke $(@:test-%=%)

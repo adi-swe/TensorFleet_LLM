@@ -17,7 +17,7 @@ from tensorfleet.training.ddp_executor import train_worker
 from tensorfleet.training.device import backend_name, validate_hardware
 
 
-def run_training(config, output, controller=None):
+def run_training(config, output, controller=None, *, start_barrier=None):
     validate_hardware(config)
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -65,7 +65,7 @@ def run_training(config, output, controller=None):
                 workers = [
                     context.Process(
                         target=train_worker,
-                        args=(rank, config, str(output), rendezvous, attempt, began),
+                        args=(rank, config, str(output), rendezvous, attempt, began, start_barrier),
                     )
                     for rank in range(config.world_size)
                 ]

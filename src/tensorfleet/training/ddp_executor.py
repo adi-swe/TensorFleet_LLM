@@ -15,7 +15,9 @@ from tensorfleet.training.model import TinyTransformer, synthetic_batch
 from tensorfleet.training.profiler import StepProfiler, write_record
 
 
-def train_worker(rank, config, output, rendezvous, attempt, attempt_started=None):
+def train_worker(
+    rank, config, output, rendezvous, attempt, attempt_started=None, start_barrier=None
+):
     attempt_started = attempt_started if attempt_started is not None else time.monotonic()
     torch.set_num_threads(config.threads)
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -63,6 +65,8 @@ def train_worker(rank, config, output, rendezvous, attempt, attempt_started=None
         initial_checkpoint = save(0) if payload is None else 0.0
         group.barrier()
         synchronize(device)
+        if start_barrier is not None and attempt == 0:
+            start_barrier.wait(timeout=config.collective_timeout)
         lifecycle = Path(output) / f"lifecycle-attempt-{attempt}.jsonl"
         if rank == 0:
             write_record(
@@ -77,6 +81,7 @@ def train_worker(rank, config, output, rendezvous, attempt, attempt_started=None
                 },
             )
         loop_started = time.perf_counter()
+        loop_start_ns = time.monotonic_ns()
         profiler = StepProfiler(
             config, group, device, Path(output) / f"metrics-attempt-{attempt}.jsonl", attempt
         )
@@ -127,6 +132,8 @@ def train_worker(rank, config, output, rendezvous, attempt, attempt_started=None
                     "kind": "measured",
                     "event": "complete",
                     "attempt": attempt,
+                    "loop_start_ns": loop_start_ns,
+                    "loop_end_ns": time.monotonic_ns(),
                     "training_loop_seconds": time.perf_counter() - loop_started,
                 },
             )

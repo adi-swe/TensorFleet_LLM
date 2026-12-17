@@ -11,6 +11,8 @@ and operational contracts live in [the architecture document](../architecture.md
 
 - [ADR-0003: Separate recovery calibration from failure holdouts](0003-recovery-campaign-calibration-split.md) — Accepted, 2026-12-09.
 
+- [ADR-0004: Local contention measurements](0004-local-contention.md) — Accepted, 2026-12-17.
+
 ## Record and maintenance convention
 
 Use `NNNN-short-decision-title.md` with the next available number. Each record

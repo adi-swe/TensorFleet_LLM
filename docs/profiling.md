@@ -124,3 +124,29 @@ On single-worker MPS, the estimate was 0.886 seconds and mean error fell from
 **6.4% to 3.3%**. These results cover unseen combinations, cadences, and
 failure steps on the same host. The earlier MPS pilot worsened with calibration,
 so both predictions remain useful in the reports.
+
+## Phase 3 local contention pilot
+
+On 2026-12-17, a Linux cloud instance with a four-CPU quota ran the following
+campaign with two Gloo workers per job and one compute thread per worker.
+
+```bash
+GLOO_SOCKET_IFNAME=lo tensorfleet benchmark-contention --output runs/phase3-sync
+```
+
+All 15 trials completed. Each of the 35 jobs recorded 200 steps, saving
+initially and every 20 steps. All ten multi-job trials had a positive common
+training interval. Values below are medians across five trials per row,
+except checkpoint time, which is the median total per job at each concurrency.
+
+| Jobs | Makespan (s) | Job steps/s | Common loop (s) | Host CPU (%) | Peak host memory (%) | Checkpoints (s/job) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 5.852 | 34.179 | 1.136 | 42.1 | 4.7 | 0.087 |
+| 2 | 6.033 | 66.306 | 1.437 | 72.5 | 5.7 | 0.088 |
+| 4 | 12.716 | 62.912 | 2.544 | 75.6 | 8.3 | 0.151 |
+
+The two-job configuration had the highest median throughput in this pilot.
+Startup and synchronization contribute to makespan. Host utilization includes
+other processes. Checkpoint time includes synchronization and serialization.
+See the [measurement definitions](architecture.md#local-contention-measurements).
+Keep these exploratory observations separate from future holdout results.

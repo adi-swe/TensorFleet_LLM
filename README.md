@@ -34,6 +34,7 @@ src/tensorfleet/
 │   ├── executor.py
 │   └── agent_runtime.py
 ├── experiments/
+│   ├── contention.py
 │   ├── runner.py
 │   ├── failure_scenarios.py
 │   └── evaluate.py
@@ -140,6 +141,22 @@ lifecycle are supported on macOS/Linux; Windows has not been validated.
 
 ## Profiling, simulation accuracy and contention
 
+Measure local contention with 1, 2 and 4 concurrent jobs, each using two
+CPU/Gloo workers. The default campaign runs five repetitions per job count.
+Choose a fresh output directory.
+
+```bash
+tensorfleet benchmark-contention --output runs/phase3-contention
+# Shorter pilot
+tensorfleet benchmark-contention --output runs/pilot --jobs 1 2 --repeats 1 \
+  --steps 200 --checkpoint-every 20
+```
+
+Check `contention.json` for elapsed time, throughput, resource use and the
+interval shared by all training loops. Exit code 2 means at least one group
+lacked a shared training interval. Increase the step count and rerun in a
+fresh directory. See [measurement definitions](docs/architecture.md#local-contention-measurements).
+
 Run an independent calibration plus three held-out repetitions for each scenario:
 
 ```bash
@@ -220,6 +237,26 @@ rank-state recovery with dropout, augmentation, epoch changes and either rank
 failing. MPS integration tests exercise stochastic recovery with numerical
 tolerances for model and optimizer values and exact RNG restoration. This stream has no asynchronous prefetch or NumPy transforms.
 
+## Live model smoke tests
+
+Activate your virtual environment and run `make install`. Copy
+[.env.example](.env.example) to `.env` if you do not already have one.
+Fill in only the keys you need. Keep `.env` private. Exported variables take
+precedence. Override the model IDs if your account uses different versions.
+
+| Command | Default model | Setup |
+| --- | --- | --- |
+| `make test-gpt` | GPT-5 mini | `OPENAI_API_KEY` |
+| `make test-claude` | Claude Sonnet 4.5 | `ANTHROPIC_API_KEY` |
+| `make test-qwen` | Qwen3 8B | Start local Ollama and run `ollama pull qwen3:8b` |
+| `make test-models` | All three | Complete all rows above |
+
+Each selected model receives up to two synthetic recovery prompts. Cloud calls
+may incur charges. The expected decisions are restart with one attempt left
+and stop when the budget is exhausted. A missing provider, rejected proposal
+or incorrect decision fails the check. No workers start or actions execute.
+Regular `make check` and `make test` use mocks for these checks.
+
 ## Guarded agent controllers
 
 ```bash
@@ -285,11 +322,13 @@ Versioning releases. See [contribution and release policy](CONTRIBUTING.md).
 - [Profiling and simulation validation](docs/profiling.md)
 - [Metrics reference](docs/metrics.md)
 - [Project phases and checklist](docs/phase.md)
+- [Proposed Phase 3 dashboard](docs/ui.md)
 - [Architecture diagram and contracts](docs/architecture.md)
 - [Architecture decision records](docs/adr/README.md)
 - [ADR-0001: Platform-aware training architecture](docs/adr/0001-platform-aware-training-architecture.md)
 - [ADR-0002: Modular package boundaries](docs/adr/0002-modular-package-boundaries.md)
 - [ADR-0003: Recovery calibration and holdouts](docs/adr/0003-recovery-campaign-calibration-split.md)
+- [ADR-0004: Local contention measurements](docs/adr/0004-local-contention.md)
 
 Architecture documentation is reviewed after every implementation step under
 [repository guidance](AGENTS.md); reviews are recorded in the architecture maintenance log.
