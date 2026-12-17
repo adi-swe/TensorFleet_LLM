@@ -15,8 +15,19 @@ export type Job = {
   loop_start_ns: number;
   loop_end_ns: number;
   checkpoint_seconds: number;
+  checkpoint_bytes?: number | null;
+  checkpoint_count?: number | null;
 };
 export type Trial = {
+  cgroup_memory?: {
+    high: number | null;
+    max: number | null;
+    oom: number | null;
+    oom_kill: number | null;
+    pgscan_direct: number | null;
+    some_stall_us: number | null;
+    full_stall_us: number | null;
+  } | null;
   directory: string;
   concurrency: number;
   valid_overlap: boolean;

@@ -20,7 +20,9 @@
           "end_ns": 2000000000,
           "loop_start_ns": 500000000,
           "loop_end_ns": 1500000000,
-          "checkpoint_seconds": 0.1
+          "checkpoint_seconds": 0.1,
+          "checkpoint_bytes": 1234567,
+          "checkpoint_count": 2
         },
         {
           "job": "job-1",
@@ -30,7 +32,14 @@
           "loop_end_ns": 1500000000,
           "checkpoint_seconds": 0.1
         }
-      ]
+      ],
+      "cgroup_memory": {
+        "pgscan_direct": 2345,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0
+      }
     },
     {
       "directory": "repeat-1-jobs-2",

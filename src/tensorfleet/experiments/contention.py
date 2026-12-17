@@ -12,6 +12,54 @@ from tensorfleet.controller.executor import run_training
 from tensorfleet.training.device import resolve_config
 
 
+def _current_cgroup(membership=Path("/proc/self/cgroup"), mount=Path("/sys/fs/cgroup")):
+    """Locate this process in the visible unified hierarchy, including systemd scopes."""
+    try:
+        for line in membership.read_text().splitlines():
+            if line.startswith("0::/"):
+                relative = line[4:]
+                if ".." not in Path(relative).parts and not Path(relative).is_absolute():
+                    return mount / relative
+    except OSError:
+        pass
+    return None
+
+
+def _memory_counters(root):
+    """Read cumulative cgroup v2 pressure signals where the kernel exposes them."""
+    if root is None:
+        return {}
+    counters = {}
+    for filename, names in (
+        ("memory.events", ("high", "max", "oom", "oom_kill")),
+        ("memory.stat", ("pgscan_direct",)),
+    ):
+        try:
+            for line in (root / filename).read_text().splitlines():
+                name, value = line.split()
+                if name in names:
+                    counters[name] = int(value)
+        except (OSError, ValueError):
+            continue
+    try:
+        for line in (root / "memory.pressure").read_text().splitlines():
+            fields = line.split()
+            if fields and fields[0] in ("some", "full") and fields[-1].startswith("total="):
+                counters[fields[0] + "_stall_us"] = int(fields[-1][6:])
+    except (OSError, ValueError):
+        pass
+    return counters
+
+
+def _memory_delta(before, after):
+    """Omit unavailable or reset counters instead of reporting false zeroes."""
+    return {
+        name: after[name] - value
+        for name, value in before.items()
+        if name in after and after[name] >= value
+    } or None
+
+
 def _job(config, path, barrier):
     start = time.monotonic_ns()
     run_training(config, path, start_barrier=barrier)
@@ -23,6 +71,8 @@ def _job(config, path, barrier):
         raise ValueError(f"Incomplete step metrics in {path}")
     return {
         "job": path.name,
+        "checkpoint_bytes": sum(write["bytes"] for write in complete["checkpoint_writes"]),
+        "checkpoint_count": len(complete["checkpoint_writes"]),
         "start_ns": start,
         "end_ns": end,
         "duration_seconds": (end - start) / 1e9,
@@ -53,6 +103,8 @@ def _trial(config, path, count):
     path.mkdir()
     barrier = mp.get_context("spawn").Barrier(count * config.world_size)
     peak_memory = psutil.virtual_memory().percent
+    cgroup = _current_cgroup()
+    before = _memory_counters(cgroup)
     psutil.cpu_percent()
     with ThreadPoolExecutor(max_workers=count) as pool:
         futures = [pool.submit(_job, config, path / f"job-{i}", barrier) for i in range(count)]
@@ -63,6 +115,7 @@ def _trial(config, path, count):
         records = [future.result() for future in futures]
     return {
         "directory": path.name,
+        "cgroup_memory": _memory_delta(before, _memory_counters(cgroup)),
         "concurrency": count,
         "host_cpu_percent": psutil.cpu_percent(),
         "peak_host_memory_percent": peak_memory,

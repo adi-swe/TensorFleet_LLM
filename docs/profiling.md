@@ -150,3 +150,37 @@ Startup and synchronization contribute to makespan. Host utilization includes
 other processes. Checkpoint time includes synchronization and serialization.
 See the [measurement definitions](architecture.md#local-contention-measurements).
 Keep these exploratory observations separate from future holdout results.
+
+## Phase 3 resource measurements
+
+On 2026-12-17, a Linux CPU/Gloo run with a four-CPU quota and 32 GiB cgroup
+memory limit used the default campaign settings.
+
+```bash
+GLOO_SOCKET_IFNAME=lo tensorfleet benchmark-contention --output runs/phase3-resource-metrics
+```
+
+All 15 trials passed. All ten multi-job trials shared a training interval
+across every job. Each concurrency level had five repetitions. The timing
+columns below show medians. Checkpoint volume was constant across repetitions
+at a given concurrency.
+
+| Jobs | Makespan (s) | Job steps/s | Saves per trial | Serialized bytes per trial |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 11.621 | 17.210 | 11 | 2,036,239 |
+| 2 | 17.166 | 23.303 | 22 | 4,072,478 |
+| 4 | 31.786 | 25.168 | 44 | 8,144,956 |
+
+Each of 35 jobs wrote an initial checkpoint of 77,549 bytes followed by
+ten saves of 195,869 bytes at steps 20 through 200. The 385 saves totaled
+71,268,365 serialized bytes. For each job we checked the write sequence,
+summed sizes from the lifecycle record and matched the last size to the
+retained checkpoint. The [integration test](../tests/test_contention_campaign.py)
+also covers a final step outside the periodic schedule.
+
+All trials reported zero direct reclaim scans, high and hard limit events,
+out-of-memory events and kills. The high threshold was disabled. The kernel
+did not expose memory pressure stall times, so stall duration is unknown.
+See the [counter definitions](metrics.md#contention-resource-metrics).
+These exploratory measurements cannot isolate instrumentation overhead or
+establish an optimal job count. Reserve new settings for held-out evaluation.

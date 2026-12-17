@@ -39,7 +39,7 @@ Back returns to the same comparison. Keep the CLI responsible for launching jobs
 | --- | --- | --- |
 | Experiments | Search names, types, backends and statuses. Select a campaign for trial counts. | Nested run directories, `run.json`, `contention.json` |
 | Contention | Compare median job steps/s and makespan by job count. Show individual trials, sample counts, host CPU and peak host memory. | Trial summaries in `contention.json` |
-| Trial | Align job bars to the earliest supervisor start. Mark training windows and shade the common interval. Show checkpoint duration per job. | Job timestamps and overlap flag |
+| Trial | Align job bars to the earliest supervisor start. Mark training windows and shade the common interval. Show checkpoint duration, save counts and serialized bytes per job, plus [memory pressure](metrics.md#contention-resource-metrics) per trial. | Job timestamps and overlap flag |
 | Run | Plot loss and tokens/s by step. Separate attempts, mark checkpoint writes and correlate failures with restart or stop decisions. | [Step metrics and supervisor events](metrics.md) |
 
 Put the campaign name, backend, **Measured** label and last refresh time above

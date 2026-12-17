@@ -161,7 +161,9 @@ tensorfleet benchmark-contention --output runs/pilot --jobs 1 2 --repeats 1 \
 ```
 
 Check `contention.json` for elapsed time, throughput, resource use and the
-interval shared by all training loops. Exit code 2 means at least one group
+interval shared by all training loops. Open a trial in the dashboard for
+checkpoint bytes and available Linux memory pressure counters. See the
+[metrics reference](docs/metrics.md#contention-resource-metrics). Exit code 2 means at least one group
 lacked a shared training interval. Increase the step count and rerun in a
 fresh directory. See [measurement definitions](docs/architecture.md#local-contention-measurements).
 

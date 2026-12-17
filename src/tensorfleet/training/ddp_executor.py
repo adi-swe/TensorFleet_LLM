@@ -43,11 +43,13 @@ def train_worker(
         if payload is not None and payload["version"] == 2:
             restore_state(payload["rank_states"][rank], stream, device)
 
+        writes = []
+
         def save(next_step):
             began = time.perf_counter()
             states = group.gather_states(capture_state(stream, device))
             if rank == 0:
-                atomic_save(
+                size = atomic_save(
                     {
                         "version": 2,
                         "config": config.compatibility(),
@@ -58,6 +60,7 @@ def train_worker(
                     },
                     checkpoint,
                 )
+                writes.append({"next_step": next_step, "bytes": size})
             group.barrier()
             synchronize(device)
             return time.perf_counter() - began
@@ -132,6 +135,7 @@ def train_worker(
                     "kind": "measured",
                     "event": "complete",
                     "attempt": attempt,
+                    "checkpoint_writes": writes,
                     "loop_start_ns": loop_start_ns,
                     "loop_end_ns": time.monotonic_ns(),
                     "training_loop_seconds": time.perf_counter() - loop_started,

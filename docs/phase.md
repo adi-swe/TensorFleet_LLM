@@ -46,12 +46,13 @@ with deterministic policies and the same LLM without simulator access.
 The tools and thresholds below are proposed. Record results even when a
 baseline wins or a target is missed.
 
-- [ ] **3.1 Measure contention.** Run 1, 2 and 4 concurrent local CPU/Gloo
+- [x] **3.1 Measure contention.** Run 1, 2 and 4 concurrent local CPU/Gloo
   jobs at least five times per configuration. Verify overlap from timestamps.
   Record per-job duration, overall makespan, throughput, CPU utilization,
   memory pressure and checkpoint I/O. The [CPU pilot](profiling.md#phase-3-local-contention-pilot)
-  recorded host memory usage and total checkpoint time. Direct memory pressure
-  and checkpoint write volume remain to be measured.
+  established the baseline. The [resource campaign](profiling.md#phase-3-resource-measurements)
+  verified cgroup reclaim and limit counters and checkpoint bytes across 35 jobs.
+  Stall timing was unavailable on this host.
 - [ ] **3.2 Validate predictions.** Before fitting, reserve unseen concurrency
   levels, workloads and failure steps following the [holdout protocol](adr/0003-recovery-campaign-calibration-split.md).
   Compare the calibrated model with the current FIFO model and an uncontended

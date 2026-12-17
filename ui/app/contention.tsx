@@ -251,6 +251,68 @@ export function Overview({
     </>
   );
 }
+function Resources({ trial }: { trial: Trial }) {
+  const counters = trial.cgroup_memory;
+  const signals = [
+    ["Pages scanned during direct reclaim", counters?.pgscan_direct],
+    ["High limit events", counters?.high],
+    ["Hard limit events", counters?.max],
+    ["Out-of-memory events", counters?.oom],
+    ["Out-of-memory kills", counters?.oom_kill],
+    ["Some tasks stalled (µs)", counters?.some_stall_us],
+    ["All tasks stalled (µs)", counters?.full_stall_us],
+  ] as const;
+  return (
+    <div className="plots">
+      <section className="card">
+        <h2>Checkpoint writes</h2>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Saves</th>
+                <th>Bytes written</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trial.jobs.map((j) => (
+                <tr key={j.job}>
+                  <td>{j.job}</td>
+                  <td>{j.checkpoint_count ?? "—"}</td>
+                  <td>{j.checkpoint_bytes?.toLocaleString("en-US") ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Serialized bytes across all saves, including replaced checkpoints.
+        </p>
+      </section>
+      <section className="card">
+        <h2>
+          Memory pressure<small>Linux cgroup · trial totals</small>
+        </h2>
+        {counters ? (
+          <table className="pressure">
+            <tbody>
+              {signals.map(([label, value]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>{value?.toLocaleString("en-US") ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p>No memory pressure counters recorded.</p>
+        )}
+        <p>Unavailable readings appear as a dash.</p>
+      </section>
+    </div>
+  );
+}
 function Timeline({
   trial: t,
   params,
@@ -322,6 +384,7 @@ function Timeline({
               : fmt(t.common_loop_seconds) + " seconds of shared training"}
         </p>
       </section>
+      <Resources trial={t} />
     </>
   );
 }

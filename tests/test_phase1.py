@@ -41,7 +41,7 @@ def test_checkpoint_validation_and_atomic_failure(tmp_path, monkeypatch):
         "next_step": 2,
         "model": {"weight": torch.ones(2)},
     }
-    atomic_save(payload, path)
+    assert atomic_save(payload, path) == path.stat().st_size
     assert load_checkpoint(path, config)["next_step"] == 2
     with pytest.raises(ValueError, match="incompatible"):
         load_checkpoint(path, replace(config, batch_size=8))

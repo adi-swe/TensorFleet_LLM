@@ -16,6 +16,11 @@ for (const width of [1280, 375]) {
     await expect(
       page.getByText("1.00 seconds of shared training"),
     ).toBeVisible();
+    await expect(page.getByText("1,234,567")).toBeVisible();
+    await expect(page.getByText("2,345")).toBeVisible();
+    await expect(
+      page.getByRole("row", { name: "Some tasks stalled (µs) —" }),
+    ).toBeVisible();
     await page.getByRole("link", { name: "job-0" }).click();
     await expect(page.getByText(/Failed.*restart/)).toBeVisible();
     await expect(page.locator("tbody tr")).toHaveCount(2);

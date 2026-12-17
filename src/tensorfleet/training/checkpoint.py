@@ -7,13 +7,15 @@ from pathlib import Path
 import torch
 
 
-def atomic_save(payload: dict, path: Path):
+def atomic_save(payload: dict, path: Path) -> int:
+    """Return serialized bytes only after durable replacement succeeds."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as stream:
             torch.save(payload, stream)
+            size = stream.tell()
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
@@ -22,6 +24,7 @@ def atomic_save(payload: dict, path: Path):
             os.fsync(directory)
         finally:
             os.close(directory)
+        return size
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)

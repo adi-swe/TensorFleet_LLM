@@ -23,10 +23,23 @@ class Job(Record):
     loop_start_ns: int
     loop_end_ns: int
     checkpoint_seconds: float
+    checkpoint_bytes: int | None = None
+    checkpoint_count: int | None = None
     id: str | None = None
 
 
+class MemoryPressure(Record):
+    high: int | None = None
+    max: int | None = None
+    oom: int | None = None
+    oom_kill: int | None = None
+    pgscan_direct: int | None = None
+    some_stall_us: int | None = None
+    full_stall_us: int | None = None
+
+
 class Trial(Record):
+    cgroup_memory: MemoryPressure | None = None
     directory: str
     concurrency: PositiveInt
     makespan_seconds: float

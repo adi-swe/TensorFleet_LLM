@@ -98,7 +98,8 @@ flowchart TB
     LOCAL -->|"independent concurrent jobs"| SUP
     LOCAL --> SYNC["Timed local start barrier"]
     SYNC -->|"release all campaign ranks after initial save"| WORKER
-    OBS -->|"loop timestamps and checkpoint timings"| LOCAL
+    OBS -->|"loop timestamps, checkpoint durations and committed bytes"| LOCAL
+    CGROUP["Linux cgroup v2 memory counters when available"] -->|"trial deltas"| LOCAL
     CLI -->|"benchmark-recovery"| RECOVERY
     RECOVERY -->|"launch clean, calibration, and holdout runs"| SUP
     OBS -->|"measured attempt, failure, and replay records"| RECOVERY
@@ -320,6 +321,11 @@ span. Checkpoint seconds include the initial save, state gathering, writes
 and synchronization. Host CPU utilization covers the trial and peak host
 memory utilization samples system-wide usage roughly every 100 ms. Both
 include unrelated processes and may reflect a wider host than a container.
+
+Rank zero records committed checkpoint sizes in the lifecycle completion
+record. The campaign sums save sizes by job and samples the supervising
+process's cgroup before and after each trial. The dashboard accepts both
+legacy and enriched reports. See [resource metric definitions](metrics.md#contention-resource-metrics).
 
 The runner atomically replaces `contention.json` after each finished trial.
 Only a complete campaign with valid overlap throughout passes. Worker errors
@@ -647,3 +653,9 @@ ADRs when a decision changes.
   contract. Verified the production build, API boundaries, desktop and mobile
   navigation, six pilot medians, a fresh contention campaign and both attempts
   of an injected-failure CPU/Gloo run. Automatic monitoring remains planned.
+
+- **2026-12-17 — Phase 3.1 resource measurements.** Reviewed ADRs 0001–0005
+  and updated the diagram, lifecycle records, campaign and dashboard contracts.
+  Verified 385 saves in the [resource campaign](profiling.md#phase-3-resource-measurements).
+  Targeted CPU recovery and campaign tests, unit checks, dashboard API and
+  browser tests, Mermaid parsing, links and whitespace checks passed.

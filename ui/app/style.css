@@ -321,3 +321,9 @@ main > .top + section {
     padding: 8px;
   }
 }
+.pressure th {
+  white-space: normal;
+}
+.pressure td {
+  text-align: right;
+}
