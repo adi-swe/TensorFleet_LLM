@@ -1,0 +1,323 @@
+@import "tailwindcss";
+:root {
+  color: #17223c;
+  background: #f6f7fb;
+  font:
+    14px "Inter Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header {
+  background: #151c36;
+  color: white;
+}
+nav,
+main {
+  width: min(1210px, 93%);
+  margin: auto;
+}
+nav,
+nav strong,
+a,
+button,
+.tools,
+.top,
+.picker,
+.eyebrow,
+h2,
+.stat div,
+.job {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+nav {
+  height: 68px;
+  gap: 28px;
+}
+nav strong {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+  margin-right: 28px;
+}
+strong svg {
+  background: #6857ec;
+  border-radius: 8px;
+  padding: 5px;
+  width: 33px;
+  height: 33px;
+}
+nav a {
+  height: 100%;
+  color: #bfc7de;
+  border-bottom: 3px solid transparent;
+  padding: 3px 4px 0;
+  font-weight: 500;
+}
+nav a:hover,
+nav a[aria-current] {
+  color: white;
+  border-color: #978bff;
+}
+.local {
+  margin-left: auto;
+  color: #cdd4e6;
+  font-size: 12px;
+}
+.local:before,
+.badge:before {
+  display: inline-block;
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #31c4aa;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+main {
+  padding: 30px 0 64px;
+}
+.top,
+h2 {
+  justify-content: space-between;
+}
+.eyebrow,
+small,
+.stat div,
+p,
+summary,
+.job {
+  color: #606c84;
+  font-size: 13px;
+  font-weight: 500;
+}
+h1 {
+  font-size: 31px;
+  letter-spacing: -1.1px;
+  font-weight: 680;
+  margin-top: 5px;
+}
+button,
+input,
+select {
+  background: white;
+  border: 1px solid #d6dbe7;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 550;
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: #6655df;
+}
+.picker {
+  margin: 19px 0 22px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.picker select {
+  min-width: min(235px, 100%);
+  font-size: 14px;
+}
+.badge {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  color: #5345bd;
+  background: #ebe9ff;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+.badge:before {
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+}
+.ok {
+  background: #dcf6ef;
+  color: #097461;
+}
+.warn {
+  background: #fff0d6;
+  color: #994914;
+}
+.stats,
+.plots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.card {
+  background: white;
+  border: 1px solid #e0e4ee;
+  box-shadow: 0 2px 4px #17223c05;
+  border-radius: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+.stat {
+  padding: 19px 21px;
+}
+.stat svg,
+main a {
+  color: #5747c8;
+}
+.stat b {
+  display: block;
+  font-size: 29px;
+  font-weight: 650;
+  letter-spacing: -1px;
+  margin: 9px 0 2px;
+}
+.plots {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 18px 0 12px;
+}
+.plot {
+  padding: 0 12px 12px;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+  font-weight: 630;
+  padding: 18px 21px;
+  flex-wrap: wrap;
+}
+.plot h2 {
+  padding: 18px 10px;
+}
+details {
+  margin: 0 0 18px;
+  overflow: auto;
+}
+summary {
+  font-size: 12px;
+}
+table {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  background: white;
+  font-size: 13px;
+}
+th,
+td {
+  border-top: 1px solid #ebedf4;
+  padding: 14px 20px;
+}
+th {
+  background: #f9fafe;
+  font-size: 12px;
+  font-weight: 550;
+  color: #66718a;
+}
+tbody tr:hover {
+  background: #f8f7ff;
+}
+main a {
+  font-weight: 600;
+  width: fit-content;
+}
+main a:hover {
+  text-decoration: underline;
+}
+.scroll {
+  overflow: auto;
+  max-height: 62vh;
+}
+p,
+.job {
+  padding: 12px 20px;
+  overflow-wrap: anywhere;
+}
+.timeline,
+main > .top + section {
+  margin-top: 20px;
+}
+.track {
+  position: relative;
+  flex: 1;
+  height: 24px;
+}
+.track i {
+  position: absolute;
+  height: 100%;
+  border-radius: 4px;
+}
+@media (max-width: 850px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .local,
+  .tools small {
+    display: none;
+  }
+  nav {
+    gap: 15px;
+  }
+  nav strong {
+    margin-right: 0;
+  }
+  .plots {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  nav {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 13px;
+  }
+  nav strong {
+    width: 100%;
+  }
+  nav a {
+    font-size: 12px;
+    padding: 6px 0 12px;
+  }
+  nav a svg {
+    display: none;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .stat {
+    padding: 13px;
+  }
+  .stat div,
+  .stat small {
+    font-size: 11px;
+  }
+  .stat b {
+    font-size: 24px;
+  }
+  .stats {
+    gap: 9px;
+  }
+  .job {
+    flex-wrap: wrap;
+  }
+  .job span {
+    width: 100%;
+  }
+  .picker select {
+    width: 100%;
+  }
+  main {
+    padding-top: 20px;
+  }
+  button {
+    padding: 8px;
+  }
+}

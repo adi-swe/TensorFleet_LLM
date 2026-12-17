@@ -10,6 +10,9 @@ help:
 		'make test-unit  Run tests that do not start training workers' \
 		'make test-models  Live recovery checks for all three models (may incur charges)' \
 		'make test-gpt test-claude test-qwen  Select individual live checks' \
+		'make ui-install Install dashboard dependencies (once)' \
+		'make ui         Build and serve the local dashboard' \
+		'make test-ui    Run dashboard API and browser tests' \
 		'make check      Run lint and unit tests'
 
 env:
@@ -35,3 +38,19 @@ check: lint test-unit
 
 test-models test-gpt test-claude test-qwen:
 	$(PYTHON) -m tensorfleet.experiments.model_smoke $(@:test-%=%)
+
+.PHONY: ui-install ui-build ui test-ui
+
+ui-install:
+	$(PYTHON) -m pip install -e '.[dev,ui]'
+	npm --prefix ui ci
+
+ui-build:
+	NEXT_TELEMETRY_DISABLED=1 npm --prefix ui run build
+
+ui: ui-build
+	$(PYTHON) -m tensorfleet.dashboard
+
+test-ui: ui-build
+	$(PYTHON) -m pytest -q tests/test_dashboard.py
+	PYTHON="$(PYTHON)" npm --prefix ui test

@@ -75,6 +75,9 @@ flowchart TB
         RECOVERY --> REPORT
     end
 
+    OBS -->|"run metadata, step and supervisor records"| DASH["dashboard.py · local read-only FastAPI"]
+    MEASURED -->|"contention summaries"| DASH
+    DASH -->|"static Next.js export and JSON"| BROWSER["Local browser"]
     CLI -->|"train"| RESOLVE
     RESOLVE --> SUP
     SUP -->|"launch or restart whole group"| WORKER
@@ -108,6 +111,15 @@ are not currently fed into live control decisions. The command adapter interface
 Training, simulation, orchestration and agent adapters remain separate. PyTorch
 DDP performs gradient synchronization. The simulator never launches training;
 the benchmark command explicitly launches real runs before computing predictions.
+
+## Local dashboard
+
+The [dashboard](ui.md) reads contention reports and nested training runs.
+Only known artifact names are indexed. The API skips symlinks, withholds
+unselected fields and never loads checkpoints. Step pages retain attempt
+numbers to distinguish replay. Malformed lines count as skipped records.
+The browser excludes invalid overlap trials from medians. Manual refresh
+reads current files. See [ADR-0005](adr/0005-local-dashboard.md).
 
 ## Module ownership
 
@@ -629,3 +641,9 @@ ADRs when a decision changes.
   against the diagram, ADRs 0001–0004 and recorded contention artifacts.
   Verified relative links and anchors. Runtime interfaces and the diagram
   remain unchanged.
+
+- **2026-12-17 — Local dashboard.** Reviewed ADRs 0001–0004, added
+  [ADR-0005](adr/0005-local-dashboard.md) and updated the diagram and API
+  contract. Verified the production build, API boundaries, desktop and mobile
+  navigation, six pilot medians, a fresh contention campaign and both attempts
+  of an injected-failure CPU/Gloo run. Automatic monitoring remains planned.

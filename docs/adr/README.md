@@ -13,6 +13,8 @@ and operational contracts live in [the architecture document](../architecture.md
 
 - [ADR-0004: Local contention measurements](0004-local-contention.md) — Accepted, 2026-12-17.
 
+- [ADR-0005: Read-only local dashboard](0005-local-dashboard.md) — Accepted, 2026-12-17.
+
 ## Record and maintenance convention
 
 Use `NNNN-short-decision-title.md` with the next available number. Each record

@@ -1,11 +1,11 @@
 # TensorFleet phase checklist
 
-**Phase 2 complete. Phase 3 is next.**
+**Phase 2 complete. Phase 3 is in progress.**
 
 **Last updated: 2026-12-17**
 
 Check off a task when it has been verified. Link the relevant test, run, or
-documentation when recording a result. Phases 3 and 4 are proposed.
+documentation when recording a result. Phase 4 is proposed.
 
 ## Phase 1 — Training and simulation foundation · Complete
 
@@ -38,7 +38,7 @@ See the [architecture and verification history](architecture.md#architecture-mai
 The packaged campaign produced a measured recovery profile and a held-out
 report for each backend. The results describe injected failures on one Mac.
 
-## Phase 3 — Contention and controller evaluation · Proposed
+## Phase 3 — Contention and controller evaluation · In progress
 
 Does simulator access help an LLM controller complete more training runs or
 reduce elapsed time enough to justify inference latency and cost? Compare it
@@ -84,9 +84,10 @@ baseline wins or a target is missed.
   recovery time, replay, wasted compute, decision consistency, invalid proposals,
   timeouts, safe stops, tool calls, latency, tokens and inference cost.
 
-- [ ] **Dashboard.** Follow the [UI plan](ui.md) alongside Phase 3. Start with
-  measured contention and run inspection. Add prediction and agent comparisons
-  as their reports become available.
+- [x] **Dashboard foundation.** Browse measured campaigns, trials and training
+  attempts in the [local dashboard](ui.md). See the [browser tests](../ui/tests/dashboard.spec.ts).
+- [ ] **Dashboard extensions.** Add monitoring, predictions and policy
+  comparisons as the corresponding data becomes available.
 
 ## Phase 4 — Workloads and distributed scale · Proposed
 

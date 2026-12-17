@@ -1,21 +1,46 @@
-# Phase 3 dashboard plan
+# Phase 3 dashboard
 
-**Proposed.** Start with a local, read-only dashboard for people running
-[Phase 3 experiments](phase.md). The first question it should answer is
-“Did adding more jobs improve throughput, and did those jobs actually overlap?”
+The local dashboard reads [Phase 3 experiments](phase.md) from disk.
+It helps answer “Did adding more jobs improve throughput, and did those
+jobs actually overlap?”
+
+## Start locally
+
+Use Node.js 22 or 24 with npm and an active Python virtual environment.
+Run from the repository root. The optional install includes the development
+tools and uses the committed npm lockfile.
+
+```bash
+make ui-install
+# Optional when runs/ is empty. Choose a fresh directory.
+tensorfleet benchmark-contention --output runs/dashboard --jobs 1 2 --repeats 1
+make ui
+```
+
+Open `http://127.0.0.1:8000` once Uvicorn starts. A GET request to
+`/api/experiments` should return a JSON array, possibly empty. Override
+defaults with `TENSORFLEET_RUNS=/path/to/runs UI_PORT=8080 make ui`.
+Use a trusted local directory. Press Refresh to reread files and Ctrl+C
+in the terminal to stop the server. No provider keys are needed.
+
+Run `make test-ui` for the production build, API tests and desktop/mobile
+Chromium checks. The tests use synthetic fixtures in `ui/tests/data`
+and a temporary server on port 8249. Set `CHROMIUM_PATH` for an existing
+browser or install one with `(cd ui && npx playwright install chromium)`
+if system Chromium is unavailable.
 
 ## First release
 
 Open **Experiments**, select a campaign, compare concurrency levels, then
-open a trial and inspect an individual job. Preserve filters in the URL so
+open a trial and inspect an individual job. Trial filters stay in the URL so
 Back returns to the same comparison. Keep the CLI responsible for launching jobs.
 
 | View | What the user sees | Evidence |
 | --- | --- | --- |
-| Experiments | Filter by campaign type, backend and completion state. Show trials recorded versus expected and flag incomplete data. | Nested run directories, `run.json`, `contention.json` |
+| Experiments | Search names, types, backends and statuses. Select a campaign for trial counts. | Nested run directories, `run.json`, `contention.json` |
 | Contention | Compare median job steps/s and makespan by job count. Show individual trials, sample counts, host CPU and peak host memory. | Trial summaries in `contention.json` |
 | Trial | Align job bars to the earliest supervisor start. Mark training windows and shade the common interval. Show checkpoint duration per job. | Job timestamps and overlap flag |
-| Run | Plot loss and tokens/s by step. Separate attempts, mark checkpoint writes and correlate failures with restart or stop decisions. | [Step metrics, lifecycle records and supervisor events](metrics.md) |
+| Run | Plot loss and tokens/s by step. Separate attempts, mark checkpoint writes and correlate failures with restart or stop decisions. | [Step metrics and supervisor events](metrics.md) |
 
 Put the campaign name, backend, **Measured** label and last refresh time above
 the charts. Show invalid trials in the table with the exclusion reason. Exclude
@@ -30,13 +55,13 @@ from worker memory and job steps/s from tokens/s.
 
 ## Delivery sequence
 
-- [ ] **1. Read artifacts.** Add an optional FastAPI service with typed summaries
+- [x] **1. Read artifacts.** Add an optional FastAPI service with typed summaries
   and paginated detail endpoints. Index a configured runs directory. Use opaque
   IDs for runs, campaigns and trials. Test empty, malformed and partially written
   files, including a truncated final JSONL line. Keep unaffected runs browsable.
-- [ ] **2. Ship the first release.** Build the four views above with Next.js,
-  TypeScript, Tailwind, shadcn/ui and Recharts. Add `make ui` for local startup
-  and `make test-ui` for API, component and browser tests. Document installation,
+- [x] **2. Ship the first release.** Build the four views above with Next.js,
+  TypeScript, Tailwind, native controls and Recharts. Add `make ui` for local startup
+  and `make test-ui` for API and browser tests. Document installation,
   readiness checks and shutdown. Keep Python-only workflows independent of Node.
 - [ ] **3. Monitor training.** Add incremental polling with pause, resume and stale
   data indicators. Identify records by run, attempt and step so replay remains

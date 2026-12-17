@@ -219,3 +219,10 @@ __marimo__/
 
 # Local measured training artifacts
 runs/
+
+/ui/node_modules/
+/ui/.next/
+/ui/out/
+/ui/test-results/
+/ui/next-env.d.ts
+/ui/*.tsbuildinfo

@@ -1,0 +1,45 @@
+{
+  "kind": "measured",
+  "steps_per_job": 10,
+  "repeats": 2,
+  "requested_jobs": [
+    2
+  ],
+  "trials": [
+    {
+      "directory": "repeat-0-jobs-2",
+      "concurrency": 2,
+      "makespan_seconds": 2,
+      "steps_per_second": 10,
+      "common_loop_seconds": 1,
+      "valid_overlap": true,
+      "jobs": [
+        {
+          "job": "job-0",
+          "start_ns": 0,
+          "end_ns": 2000000000,
+          "loop_start_ns": 500000000,
+          "loop_end_ns": 1500000000,
+          "checkpoint_seconds": 0.1
+        },
+        {
+          "job": "job-1",
+          "start_ns": 0,
+          "end_ns": 2000000000,
+          "loop_start_ns": 500000000,
+          "loop_end_ns": 1500000000,
+          "checkpoint_seconds": 0.1
+        }
+      ]
+    },
+    {
+      "directory": "repeat-1-jobs-2",
+      "concurrency": 2,
+      "makespan_seconds": 2,
+      "steps_per_second": 99,
+      "common_loop_seconds": 0,
+      "valid_overlap": false,
+      "jobs": []
+    }
+  ]
+}

@@ -7,6 +7,14 @@ training from measured step durations. Distributed runs use PyTorch DDP with
 CPU/Gloo or CUDA/NCCL; Apple MPS uses one supervised GPU worker.
 The existing `tensorfleet_literature` evidence validator remains available.
 
+## Local dashboard
+
+With a Python virtual environment active and Node.js 22 or 24 installed,
+run `make ui-install` once, then `make ui`. Open `http://127.0.0.1:8000`
+to compare concurrency levels, inspect training overlap and review recovery
+decisions. Use [the dashboard guide](docs/ui.md) for a sample campaign,
+configuration and browser tests.
+
 ## Project structure
 
 Production code retains the standard `src/` layout; tests stay at repository root.
@@ -322,13 +330,14 @@ Versioning releases. See [contribution and release policy](CONTRIBUTING.md).
 - [Profiling and simulation validation](docs/profiling.md)
 - [Metrics reference](docs/metrics.md)
 - [Project phases and checklist](docs/phase.md)
-- [Proposed Phase 3 dashboard](docs/ui.md)
+- [Phase 3 dashboard](docs/ui.md)
 - [Architecture diagram and contracts](docs/architecture.md)
 - [Architecture decision records](docs/adr/README.md)
 - [ADR-0001: Platform-aware training architecture](docs/adr/0001-platform-aware-training-architecture.md)
 - [ADR-0002: Modular package boundaries](docs/adr/0002-modular-package-boundaries.md)
 - [ADR-0003: Recovery calibration and holdouts](docs/adr/0003-recovery-campaign-calibration-split.md)
 - [ADR-0004: Local contention measurements](docs/adr/0004-local-contention.md)
+- [ADR-0005: Read-only local dashboard](docs/adr/0005-local-dashboard.md)
 
 Architecture documentation is reviewed after every implementation step under
 [repository guidance](AGENTS.md); reviews are recorded in the architecture maintenance log.
